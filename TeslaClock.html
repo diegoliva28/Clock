@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amadeus</title>
+</head>
+
+<body>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            padding: 28px 16px;
+            background:
+                radial-gradient(ellipse at 50% 40%, rgba(147, 91, 48, .17), transparent 48%),
+                repeating-linear-gradient(2deg, transparent 0 42px, rgba(220, 199, 165, .025) 43px, transparent 45px),
+                #1a1916;
+        }
+
+        .clock {
+            width: min(900px, 100%);
+            padding: 0 18px 24px;
+            filter: drop-shadow(0 26px 26px rgba(0, 0, 0, .55));
+        }
+
+        .display {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(7px, 2vw, 22px);
+            min-height: 260px;
+            padding: 24px 18px 18px;
+            border: 1px solid rgba(226, 218, 198, .35);
+            border-bottom: 5px solid #252522;
+            border-radius: 12px 12px 5px 5px;
+            background: linear-gradient(180deg, #55534b, #292824 12%, #211e1a 82%, #454139);
+            box-shadow: inset 0 1px 5px #aaa18a, inset 0 -12px 18px rgba(0, 0, 0, .7);
+        }
+
+        .tube {
+            position: relative;
+            display: grid;
+            flex: 1 1 0;
+            place-items: center;
+            max-width: 132px;
+            min-width: 0;
+            height: clamp(142px, 25vw, 220px);
+            border: 2px solid rgba(190, 177, 154, .32);
+            border-radius: 43% 43% 19% 19% / 15% 15% 9% 9%;
+            background:
+                linear-gradient(90deg, rgba(255, 255, 255, .16), transparent 13%, transparent 76%, rgba(255, 255, 255, .09)),
+                repeating-linear-gradient(0deg, transparent 0 5px, rgba(0, 0, 0, .27) 6px 7px),
+                radial-gradient(ellipse at 50% 54%, #382014 0%, #171310 68%, #090807 100%);
+            box-shadow: inset 0 0 12px rgba(255, 218, 173, .11), 0 7px 10px rgba(0, 0, 0, .8);
+        }
+
+        .tube::before {
+            position: absolute;
+            top: -11px;
+            left: 50%;
+            width: 23px;
+            height: 13px;
+            border: 2px solid #716c60;
+            border-bottom: 0;
+            border-radius: 50% 50% 0 0;
+            content: "";
+            transform: translateX(-50%);
+        }
+
+        .tube::after {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(110deg, transparent 22%, rgba(255, 239, 209, .1) 34%, transparent 42%);
+            content: "";
+            pointer-events: none;
+        }
+
+        .digit {
+            position: relative;
+            z-index: 1;
+            color: #ff9a42;
+            font-family: "Courier New", monospace;
+            font-size: clamp(58px, 10vw, 112px);
+            font-weight: 400;
+            line-height: 1;
+            text-shadow: 0 0 4px #fff2bd, 0 0 10px #ff8a2d, 0 0 23px #ff510c, 0 0 48px rgba(255, 70, 5, .82);
+        }
+
+        .case {
+            position: relative;
+            min-height: 142px;
+            margin-top: -1px;
+            display: grid;
+            place-items: center;
+            border: 2px solid #151513;
+            border-radius: 4px 4px 10px 10px;
+            background:
+                repeating-linear-gradient(178deg, transparent 0 3px, rgba(237, 237, 220, .09) 4px, rgba(0, 0, 0, .1) 5px),
+                linear-gradient(180deg, #77776d, #454640 18%, #686960 51%, #393a35 93%, #929085);
+            box-shadow: inset 0 0 0 5px rgba(0, 0, 0, .22), 0 8px 0 #171715;
+        }
+
+        .case::before,
+        .case::after {
+            position: absolute;
+            top: 50%;
+            width: 10px;
+            height: 10px;
+            border: 2px solid #b5b2a7;
+            border-radius: 50%;
+            background: #373833;
+            content: "";
+            transform: translateY(-50%);
+        }
+
+        .case::before {
+            left: 15px;
+        }
+
+        .case::after {
+            right: 15px;
+        }
+
+        .clock-value {
+            min-width: 130px;
+            margin: 0;
+            padding: 4px 14px;
+            border: 1px solid rgba(10, 10, 9, .8);
+            border-radius: 3px;
+            background: #1b1713;
+            color: #ff8a36;
+            font: 600 26px/1.2 "Courier New", monospace;
+            text-align: center;
+            text-shadow: 0 0 7px #ff6b22;
+            box-shadow: inset 0 0 8px #080706;
+        }
+
+        .feet {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 32px;
+        }
+
+        .feet span {
+            width: 28px;
+            height: 12px;
+            border-radius: 0 0 4px 4px;
+            background: #11110f;
+        }
+
+        @media (max-width: 560px) {
+            .clock {
+                padding-inline: 5px;
+            }
+
+            .display {
+                min-height: 190px;
+                padding: 18px 9px 14px;
+                gap: 6px;
+            }
+
+            .tube {
+                height: clamp(108px, 31vw, 155px);
+            }
+
+            .digit {
+                font-size: clamp(42px, 12vw, 66px);
+            }
+
+            .case {
+                min-height: 96px;
+            }
+        }
+    </style>
+
+    <main class="clock" aria-label="Reloj tubos Nixie">
+        <div class="display" aria-label="Dígitos del reloj">
+            <span class="tube">
+                <span class="digit"></span>
+            </span>
+            <span class="tube">
+                <span class="digit">0</span>
+            </span>
+            <span class="tube">
+                <span class="digit">0</span>
+            </span>
+            <span class="tube">
+                <span class="digit">0</span>
+            </span>
+        </div>
+        <div class="case">  
+            <h2 class="clock-value" name="clock">AMADEUS</h2>
+        </div>
+    </main>
+</body>
+
+</html>
+<script>
+    var allDayTime = (24 * 60); //1440
+
+    function timeDifference() {
+        var hourNow = new Date().getHours();
+        var minutesNow = new Date().getMinutes();
+        var now = (hourNow * 60) + minutesNow;
+        return allDayTime - now;
+    }
+
+    function fillTime(now){
+        var time= now.toString().padStart(4, "0");
+        //padStart(largo, "relleno") Funcion para rellenar 
+        return time;
+    }
+
+    function setTime(now){
+        var cantidadDeTubo = document.getElementsByClassName("digit");
+        var digitos = fillTime(now).split("");
+
+        digitos.forEach((dig,ind) => {
+            cantidadDeTubo[ind].innerHTML=dig;
+        });
+    }
+
+    function timeJump(){
+        setTime(timeDifference());
+
+        /*SetTimeout(funcion, milisegundos); Se ejecuta solo una vez
+        Dentro del SETTIMEOUT, podemos usar la funcion sin usar ()
+        Se ejecuta so|lo una vez
+        Aca lo uso de manera recursiva para que se ejecute cada segundo
+        */
+        setTimeout(timeJump, 30000); 
+    }
+
+    timeJump();
+</script>
